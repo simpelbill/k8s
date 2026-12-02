@@ -1,0 +1,5 @@
+at: "2026-11-12"
+step: inventory
+symptom: Calico 默认 Pod 网段 192.168.0.0/16 覆盖了节点地址 192.168.100.10/11/12。
+cause: 节点网段是 192.168.100.0/24，落在 192.168.0.0/16 里面。
+fix: Pod 网段定为 10.244.0.0/16，Service 网段保持 10.96.0.0/12。CNI 已改为 Flannel，其清单默认 Network 就是该网段，不用改。结论在 PLAN.md 和 cluster.yaml。

@@ -1,0 +1,5 @@
+at: "2026-11-12"
+step: inventory
+symptom: master 原为 4G，控制面加组件后内存偏紧。
+cause: 控制面基线大约 2 到 2.5G。
+fix: master 已扩到 6G，cluster.yaml 的 memory_gb 是 6。两个 worker 仍是 4G。

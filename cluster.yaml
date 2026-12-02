@@ -1,0 +1,96 @@
+# 实验室 Kubernetes 机器清单。IP、账号、硬件、网段、版本、组件落点只改本文件。
+# 进度在 progress.yaml。问题在 issues/，不要往本文件追加。
+
+hypervisor: VMware
+host_os: Windows 11
+checked_at: 2026-11-12
+
+# 宿主机已能 ping 通三台，SSH 22 端口开放。
+# SSH 横幅 OpenSSH_9.6p1 Ubuntu-3ubuntu13.20，对应 Ubuntu 24.04。
+nodes:
+  - name: k8s-master
+    role: control-plane
+    ip: 192.168.100.10
+    ssh_port: 22
+    vcpu: 4
+    memory_gb: 6
+    disk_gb: 60
+    disk_type: SSD
+    os: Ubuntu 24.04
+    users:
+      - name: root
+        password: "123456"
+      - name: leo
+        password: "123456"
+
+  - name: k8s-w1
+    role: worker
+    ip: 192.168.100.11
+    ssh_port: 22
+    vcpu: 4
+    memory_gb: 4
+    disk_gb: 60
+    disk_type: SSD
+    os: Ubuntu 24.04
+    users:
+      - name: root
+        password: "123456"
+      - name: leo
+        password: "123456"
+
+  - name: k8s-w2
+    role: worker
+    ip: 192.168.100.12
+    ssh_port: 22
+    vcpu: 4
+    memory_gb: 4
+    disk_gb: 60
+    disk_type: SSD
+    os: Ubuntu 24.04
+    users:
+      - name: root
+        password: "123456"
+      - name: leo
+        password: "123456"
+
+# master 保留 control-plane 污点。单副本不在这里记两遍，装完后只填 node。
+components:
+  all_nodes: [containerd, kubelet, kubeadm, kubectl, kube-proxy, kube-flannel]
+  control_plane: [etcd, kube-apiserver, kube-controller-manager, kube-scheduler]
+  single_replica:
+    - name: coredns
+      node: ""
+    - name: metrics-server
+      node: ""
+    - name: ingress-nginx-controller
+      node: ""
+    - name: local-path-provisioner
+      node: ""
+
+network:
+  node_cidr: 192.168.100.0/24
+  pod_cidr: 10.244.0.0/16
+  service_cidr: 10.96.0.0/12
+
+cluster:
+  distribution: kubeadm
+  kubernetes: "1.37"
+  kubernetes_patch: ""
+  container_runtime: containerd
+  cni: flannel
+  cni_version: v0.28.10
+  cni_encapsulation: vxlan
+  cni_vxlan_port: 8472
+  cni_manifest: https://github.com/flannel-io/flannel/releases/download/v0.28.10/kube-flannel.yml
+  image_repository: registry.k8s.io
+  kubernetes_apt: https://pkgs.k8s.io/core:/stable:/v1.37/deb/
+  proxy: http://192.168.100.1:7897
+  no_proxy: localhost,127.0.0.1,192.168.100.0/24,10.244.0.0/16,10.96.0.0/12,.svc,.cluster.local
+  proxy_shell: /root/proxy/proxy.sh
+  apt_proxy: /etc/apt/apt.conf.d/95proxy
+  containerd_proxy: /etc/systemd/system/containerd.service.d/http-proxy.conf
+  addons:
+    - metrics-server
+    - ingress-nginx
+    - local-path-provisioner
+  control_plane_taint: true

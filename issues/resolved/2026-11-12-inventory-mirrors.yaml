@@ -1,0 +1,5 @@
+at: "2026-11-12"
+step: inventory
+symptom: 官方 pkgs.k8s.io 和 registry.k8s.io 在国内不稳定。
+cause: 虚拟机需要走国内镜像。
+fix: Ubuntu 和 kubeadm 的 apt 用 mirrors.aliyun.com。控制面镜像用 registry.aliyuncs.com/google_containers。docker.io、quay.io、registry.k8s.io 用 DaoCloud 的路径兼容镜像，清单里不改镜像名。

@@ -1,0 +1,38 @@
+# 换会话先读本文件，从 next 继续，不要重做 status: done 的步骤。
+# 做完一步：改该步 status、summary、next，清空 note。
+# 一步做了一半但没出错：只改 note，不建问题文件。
+# 出问题：在 issues/open/ 新建一个文件，phase 改为 blocked，文件名写入 blocked_by。
+# 解决后：把该文件移到 issues/resolved/，清空 blocked_by，phase 改回 in_progress。
+# 不要把问题正文、命令输出写进本文件。status: pending | in_progress | done | blocked
+
+updated_at: "2026-11-12T15:21:00+08:00"
+phase: not_started
+summary: 机器清单和计划已落盘。三台虚拟机上还没有安装 Kubernetes 组件。
+next: scaffold
+note: ""
+blocked_by: []
+steps:
+  - id: inventory
+    title: 机器清单、组件落点和计划写入当前目录
+    status: done
+  - id: scaffold
+    title: 编写 kubeadm 配置和部署脚本
+    status: pending
+  - id: ssh-bootstrap
+    title: SSH 公钥引导，并确认三台能访问阿里云源
+    status: pending
+  - id: node-prep
+    title: 三台关闭 swap、配置内核参数、阿里云 apt、containerd 和 kubeadm 1.37
+    status: pending
+  - id: init-flannel
+    title: master 执行 kubeadm init，安装 Flannel v0.28.10（10.244.0.0/16，VXLAN）
+    status: pending
+  - id: join-workers
+    title: k8s-w1 和 k8s-w2 加入集群
+    status: pending
+  - id: addons
+    title: 安装 metrics-server、ingress-nginx、local-path
+    status: pending
+  - id: verify
+    title: 三节点 Ready，带 PVC 的 nginx 经 Ingress NodePort 访问通
+    status: pending
